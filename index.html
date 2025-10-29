@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="動画メタデータビューワーは、mp4 / mov / avi / mkv / webm など主要なフォーマットに対応し、ブラウザ内で安全にメタデータを解析できる無料ツールです。"
+    />
+    <meta name="keywords" content="動画,メタデータ,MediaInfo,ブラウザ,mp4,mov,avi,mkv,webm" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#1f2933" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="動画メタデータビューワー" />
+    <meta
+      property="og:description"
+      content="主要な動画フォーマットに対応し、ブラウザだけで安全にメタデータを解析できる無料ツールです。"
+    />
+    <meta property="og:url" content="/" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="動画メタデータビューワー" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>動画メタデータビューワー</title>
+    <link rel="canonical" id="canonical-link" href="/" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json" id="structured-data">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "動画メタデータビューワー",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Web",
+        "url": "/",
+        "description": "主要な動画フォーマットに対応し、ブラウザだけで安全にメタデータを解析できる無料ツールです。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="header">
+      <h1 data-i18n="title">動画メタデータビューワー</h1>
+      <p class="tagline" data-i18n="tagline">
+        ファイルをドラッグ＆ドロップするか選択して、ローカルでメタデータを解析します。
+      </p>
+      <div class="header__controls">
+        <div class="lang-switcher" aria-label="Language selector">
+          <button type="button" class="lang-switcher__btn" data-lang="ja">日本語</button>
+          <button type="button" class="lang-switcher__btn" data-lang="en">English</button>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle">テーマ: 自動</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="uploader" id="drop-zone">
+        <div class="uploader__cta">
+          <p data-i18n="dropPrompt">ここにファイルをドロップ</p>
+          <p class="uploader__hint" data-i18n="or">または</p>
+          <label class="button">
+            <span data-i18n="chooseFile">ファイルを選択</span>
+            <input id="file-input" type="file" accept="video/*" />
+          </label>
+        </div>
+        <p class="uploader__note" data-i18n="formats">
+          mp4 / mov / avi / mkv / webm など主要な動画フォーマットに対応し、処理はすべてブラウザ内で完結します。動画とその解析情報がサイト運営者に送信されることはありません。
+        </p>
+      </section>
+
+      <section id="results" class="results">
+        <h2 data-i18n="resultsHeading">解析結果</h2>
+        <div id="results-content" class="results__content">
+          <p class="placeholder" data-i18n="noResults">まだ解析結果はありません。</p>
+        </div>
+      </section>
+    </main>
+    <script src="assets/mediainfo.min.js"></script>
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
