@@ -9,7 +9,7 @@
   "noResults": "No analysis results yet.",
   "footer": "This app runs completely in the browser and can be hosted on GitHub Pages.",
   "metaDescription": "Analyze video metadata securely in your browser for free. Supports mp4, mov, avi, mkv, webm and keeps both your videos and their metadata on your device.",
-  "metaKeywords": "video metadata,mediainfo,mp4 analyzer,browser tool,video info,free tool",
+  "metaKeywords": "video metadata,mediainfo,mp4 analyzer,browser tool,video info,free tool,camera,gear,resolution,lens,focal length",
   "ogDescription": "Free browser-based video metadata viewer supporting popular formats. Everything stays on your device—no uploads required.",
   "extraHeading": "Additional Information (extra)",
   "emptyExtra": "No additional information.",

@@ -6,6 +6,8 @@ const themeToggleButton = document.getElementById("theme-toggle");
 const metaDescriptionTag = document.querySelector('meta[name="description"]');
 const metaKeywordsTag = document.querySelector('meta[name="keywords"]');
 const metaThemeColorTag = document.querySelector('meta[name="theme-color"]');
+const twitterTitleMeta = document.querySelector('meta[name="twitter:title"]');
+const twitterDescriptionMeta = document.querySelector('meta[name="twitter:description"]');
 const ogTitleMeta = document.querySelector('meta[property="og:title"]');
 const ogDescriptionMeta = document.querySelector('meta[property="og:description"]');
 const ogUrlMeta = document.querySelector('meta[property="og:url"]');
@@ -13,6 +15,9 @@ const ogLocaleMeta = document.querySelector('meta[property="og:locale"]');
 const ogLocaleAlternateMeta = document.querySelector('meta[property="og:locale:alternate"]');
 const ogSiteNameMeta = document.querySelector('meta[property="og:site_name"]');
 const canonicalLink = document.getElementById("canonical-link");
+const altLinkJa = document.getElementById("alt-lang-ja");
+const altLinkEn = document.getElementById("alt-lang-en");
+const altLinkDefault = document.getElementById("alt-lang-default");
 const structuredDataScript = document.getElementById("structured-data");
 const structuredDataTemplate = structuredDataScript
   ? JSON.parse(structuredDataScript.textContent)
@@ -52,6 +57,19 @@ async function copyTextToClipboard(text) {
   } finally {
     document.body.removeChild(textarea);
   }
+}
+
+function getLanguageFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    const lang = url.searchParams.get("lang")?.toLowerCase();
+    if (lang && SUPPORTED_LANGS.includes(lang)) {
+      return lang;
+    }
+  } catch (error) {
+    console.warn("[i18n] Failed to parse language from URL", error);
+  }
+  return null;
 }
 
 function determineInitialTheme() {
@@ -106,6 +124,20 @@ function applyTheme(theme) {
   updateThemeColorMeta();
 }
 
+function syncLanguageParameter() {
+  try {
+    const url = new URL(window.location.href);
+    if (currentLang === DEFAULT_LANG) {
+      url.searchParams.delete("lang");
+    } else {
+      url.searchParams.set("lang", currentLang);
+    }
+    history.replaceState({}, "", url.toString());
+  } catch (error) {
+    console.warn("[i18n] Failed to sync language parameter", error);
+  }
+}
+
 function setTheme(theme) {
   localStorage.setItem(THEME_STORAGE_KEY, theme);
   applyTheme(theme);
@@ -118,6 +150,9 @@ function handleThemeToggleClick() {
 }
 
 function handlePrefersColorSchemeChange() {
+  if (!prefersDarkQuery) {
+    return;
+  }
   if (selectedTheme === Theme.AUTO) {
     applyTheme(Theme.AUTO);
     updateThemeToggleButton();
@@ -125,6 +160,9 @@ function handlePrefersColorSchemeChange() {
 }
 
 function registerPrefersColorSchemeListener() {
+  if (!prefersDarkQuery) {
+    return;
+  }
   if (typeof prefersDarkQuery.addEventListener === "function") {
     prefersDarkQuery.addEventListener("change", handlePrefersColorSchemeChange);
   } else if (typeof prefersDarkQuery.addListener === "function") {
@@ -145,10 +183,11 @@ function initTheme() {
 const META_FALLBACKS = {
   title: "動画メタデータビューワー",
   metaDescription:
-    "mp4 / mov / avi / mkv / webm など主要なフォーマットに対応し、ブラウザだけで安全に動画メタデータを解析できる無料ツールです。動画や解析情報が外部に送信されることはありません。",
-  metaKeywords: "動画メタデータ,MediaInfo,mp4解析,ブラウザツール,動画情報,無料ツール",
+    "mp4 / mov / avi / mkv / webm など主要なフォーマットに対応し、ブラウザだけで安全に動画メタデータを解析できる無料ツールです。動画や解析情報が外部に送信されることはありません。Secure browser-based video metadata viewer for creators worldwide.",
+  metaKeywords:
+    "動画メタデータ,MediaInfo,mp4解析,ブラウザツール,動画情報,無料ツール,情報,カメラ,サイズ,解像度,画角,レンズ,機材,video metadata,mediainfo,camera,resolution,focal length,lens,gear",
   ogDescription:
-    "主要な動画フォーマットに対応し、ブラウザだけで安全にメタデータを解析できる無料ツールです。動画データは外部へ送信されません。",
+    "主要な動画フォーマットに対応し、ブラウザだけで安全にメタデータを解析できる無料ツールです。動画データは外部へ送信されません。Secure browser-based video metadata viewer for creators worldwide.",
 };
 
 const Theme = {
@@ -238,6 +277,7 @@ async function loadMessages(lang) {
   console.info(`[i18n] Loaded messages for ${lang}`);
   applyTranslations();
   updateActiveLangButton();
+  syncLanguageParameter();
   updateThemeToggleButton();
   updateDocumentMeta();
 }
@@ -271,7 +311,11 @@ function applyTranslations(container = document) {
 function getCanonicalUrl() {
   const url = new URL(window.location.href);
   url.hash = "";
-  url.search = "";
+  if (currentLang === DEFAULT_LANG) {
+    url.searchParams.delete("lang");
+  } else {
+    url.searchParams.set("lang", currentLang);
+  }
   return url.toString();
 }
 
@@ -286,6 +330,24 @@ function updateCanonicalUrls() {
   return canonicalUrl;
 }
 
+function updateAlternateLinks(canonicalUrl) {
+  if (!altLinkJa || !altLinkEn || !altLinkDefault) {
+    return;
+  }
+  try {
+    const jaUrl = new URL(canonicalUrl);
+    jaUrl.searchParams.delete("lang");
+    const enUrl = new URL(canonicalUrl);
+    enUrl.searchParams.set("lang", "en");
+
+    altLinkJa.setAttribute("href", jaUrl.toString());
+    altLinkEn.setAttribute("href", enUrl.toString());
+    altLinkDefault.setAttribute("href", jaUrl.toString());
+  } catch (error) {
+    console.warn("[i18n] Failed to update alternate links", error);
+  }
+}
+
 function updateStructuredData(title, description, url) {
   if (!structuredDataTemplate || !structuredDataScript) {
     return;
@@ -294,6 +356,7 @@ function updateStructuredData(title, description, url) {
   data.name = title;
   data.description = description;
   data.url = url;
+  data.inLanguage = currentLang;
   if (data.offers) {
     data.offers.priceCurrency = currentLang === "en" ? "USD" : "JPY";
   }
@@ -329,13 +392,24 @@ function updateDocumentMeta() {
   if (ogLocaleAlternateMeta) {
     ogLocaleAlternateMeta.setAttribute("content", currentLang === "en" ? "ja_JP" : "en_US");
   }
+  if (twitterTitleMeta) {
+    twitterTitleMeta.setAttribute("content", title);
+  }
+  if (twitterDescriptionMeta) {
+    twitterDescriptionMeta.setAttribute("content", ogDescription);
+  }
 
   const canonicalUrl = updateCanonicalUrls();
   updateStructuredData(title, ogDescription, canonicalUrl);
+  updateAlternateLinks(canonicalUrl);
   updateThemeColorMeta();
 }
 
 function determineInitialLanguage() {
+  const urlLang = getLanguageFromUrl();
+  if (urlLang) {
+    return urlLang;
+  }
   const stored = localStorage.getItem("app-lang");
   if (stored && SUPPORTED_LANGS.includes(stored)) {
     return stored;
